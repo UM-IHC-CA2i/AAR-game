@@ -1,0 +1,69 @@
+/* Look C, Field Kit: warm cardstock, serif headings, card-game feel.
+   Layout code: js/layouts/fieldkit.js (job deck, "choose your next door" map). */
+:root {
+  --bg: #efe5d2;
+  --bg-pattern: repeating-linear-gradient(0deg, rgba(90,60,20,.025) 0 2px, transparent 2px 5px);
+  --outside: #d9ccb3;
+  --frame: #3b2d20;
+  --card: #fffaf0;
+  --ink: #2b2118;
+  --ink-2: #5c4a39;
+  --on-ink: #fffaf0;
+  --btn: #7a2e1f;             /* oxblood primary */
+  --on-btn: #fffaf0;
+  --line: #cdb995;
+  --soft: #e6d9c1;
+  --good: #2f6d3a;
+  --gold: #7a5300;            /* loot rooms, prizes (AA on the background) */
+  --bad: #a4302a;
+  --z1: #2c5a96;              /* Data, Build, Post-processing, Application */
+  --z2: #2d6a4b;
+  --z3: #94570f;
+  --z4: #6f3d86;
+  --scrim: rgba(43, 33, 24, .5);
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --display: "Fraunces", Georgia, "Times New Roman", serif;
+  --mono: ui-monospace, Menlo, Consolas, monospace;
+  --radius: 8px;
+}
+[data-look=fieldkit] h1 { font-weight: 700; letter-spacing: -.01em; }
+[data-look=fieldkit] .btn { border-radius: 8px; }
+[data-look=fieldkit] .panel, [data-look=fieldkit] .rail button { box-shadow: 0 2px 0 var(--line); }
+[data-look=fieldkit] .eb { letter-spacing: .1em; }
+
+/* job deck */
+.fk-deck { position: relative; height: 470px; margin: 4px 20px 0; touch-action: pan-y; }
+.fk-card { position: absolute; inset: 0; background: var(--card); border: 1.5px solid var(--line); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; box-shadow: 0 3px 0 var(--line);
+  transform: translate(calc(var(--d) * 4px), calc(var(--d) * 9px)) rotate(calc(var(--d) * 1.2deg)); }
+.fk-card[data-depth="0"] { z-index: 3; } .fk-card[data-depth="1"] { z-index: 2; } .fk-card[data-depth="2"] { z-index: 1; }
+.fk-card[data-depth="0"] { transform: none; }
+.fk-card[data-depth="0"] .btn { margin-top: auto; }
+.fk-card h2 { font-size: 24px; }
+.fk-nav { display: flex; align-items: center; justify-content: center; gap: 18px; margin: 18px 0 0; font: 600 13px var(--mono); color: var(--ink-2); }
+.fk-arrow { width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid var(--line); background: var(--card); display: flex; align-items: center; justify-content: center; padding: 0; }
+
+/* progress track */
+.fk-track { display: flex; gap: 6px; margin-top: 8px; }
+.fk-seg { flex: 1; min-width: 0; }
+.fk-seg em { display: block; font: 700 9px var(--mono); font-style: normal; color: var(--ink-2); letter-spacing: .06em; }
+.fk-seg.cur em { color: var(--z); }
+.fk-seg span { display: flex; gap: 2px; margin-top: 2px; }
+.fk-seg i { flex: 1; height: 8px; border-radius: 2px; background: var(--soft); border: 1px solid var(--line); }
+.fk-seg i.st { height: 12px; margin-top: -2px; }
+.fk-seg i.on { background: var(--z); border-color: var(--z); }
+.fk-seg i.now { background: var(--card); border: 2px solid var(--z); }
+
+/* doors */
+.fk-reg { color: var(--z); margin-top: 4px; }
+.fk-doors { display: grid; gap: 12px; margin-top: 8px; }
+.fk-door { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left; background: var(--card); border: 1.5px solid var(--line); border-top: 6px solid var(--z); border-radius: 10px; padding: 14px 14px 12px; box-shadow: 0 3px 0 var(--line); min-height: 132px; transition: transform .1s ease-out; }
+.fk-door b { font: 700 20px/1.2 var(--display); }
+.fk-door small { font-size: 13px; }
+.fk-kind { display: flex; align-items: center; gap: 6px; font: 700 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--z); }
+.fk-kind svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.fk-rr { margin-top: auto; padding-top: 6px; font: 600 12px var(--mono); color: var(--ink); border-top: 1px dashed var(--line); width: 100%; }
+.fk-door.k-hazard .fk-kind { color: var(--bad); }
+.fk-door.k-chest, .fk-door.k-shop { border-top-color: var(--gold); } .fk-door.k-chest .fk-kind, .fk-door.k-shop .fk-kind { color: var(--gold); }
+.fk-door.k-mystery { border-top-color: var(--z4); border-top-style: dashed; } .fk-door.k-mystery .fk-kind { color: var(--z4); }
+.fk-door.k-stop { border-width: 2px; border-top-width: 6px; border-color: var(--z); }
+[data-look=fieldkit] .panel .li b { flex: 1 1 45%; }
