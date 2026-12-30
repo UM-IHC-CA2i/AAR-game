@@ -5,22 +5,27 @@ ML.content.config = {
   pitch: 'Build a program that spots a collapsed lung on chest X-rays. Test it, tune it, then hand it to an agent that puts it to work.',
 
   // Cache tag added to theme CSS swaps. Bump it (and the ?v= tags in index.html) after CSS/JS changes.
-  ver: '20261217e',
+  ver: '20261230g',
 
   // Review toolbar above the phone (desktop only). Off unless the page is opened with ?dev=1.
   dev: /[?&]dev=1/.test(location.search),
 
-  // Looks: a skin (css) plus its own home and map layout (js/layouts/<layout>.js).
-  // Rooms, sheets, scoring and the map graph are shared. The first is the default (Arcade, chosen 2026-12-17).
-  // Pick in Settings, the dev toolbar, or the URL: ?look=arcade
-  // font: optional Google Fonts stylesheet. bar: phone status bar color.
-  looks: [
-    {id: 'arcade', name: 'B. Arcade', css: 'css/themes/arcade.css', layout: 'arcade', bar: '#131116',
-      font: 'https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bungee&display=swap'},
-    {id: 'blueprint', name: 'A. Blueprint', css: 'css/themes/blueprint.css', layout: 'blueprint', bar: '#f5f8fc'},
-    {id: 'fieldkit', name: 'C. Field Kit', css: 'css/themes/fieldkit.css', layout: 'fieldkit', bar: '#efe5d2',
-      font: 'https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap'}
-  ],
+  // Base look: Arcade (css/themes/arcade.css + js/layouts/arcade.js) is always loaded.
+  // The title screen uses it as is (theme 'arcade').
+  // Themes: the player picks one on the select screen or in Settings (prefs.theme, separate from the job); it loads css/themes/<id>.css on top, which only changes colors, fonts and
+  // textures (scoped under [data-theme=<id>]). Preview one with ?theme=edu or the dev toolbar.
+  // name: shown in Settings. font: optional Google Fonts stylesheet. bar: phone status bar color.
+  baseFont: 'https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bungee&display=swap',
+  themes: {
+    arcade: {name: 'Arcade', bar: '#131116'},
+    att: {name: 'Night Shift', css: 'css/themes/att.css', bar: '#0e1626'},
+    res: {name: 'Lab Notebook', css: 'css/themes/res.css', bar: '#f7f6ef',
+      font: 'https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&display=swap'},
+    edu: {name: 'Slope Trail', css: 'css/themes/edu.css', bar: '#7fb3e6',
+      font: 'https://fonts.googleapis.com/css2?family=Archivo+Black&display=swap'},
+    mgr: {name: 'Control Room', css: 'css/themes/mgr.css', bar: '#15171a',
+      font: 'https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=IBM+Plex+Mono:wght@500&display=swap'}
+  },
 
   // Leaderboard. mode 'local' keeps scores on this device (preview). For the live board set
   // mode: 'http' and url to your endpoint; see the top of js/leaderboard.js for the JSON shape.

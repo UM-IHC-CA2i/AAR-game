@@ -1,5 +1,5 @@
-/* Look B, Arcade: cabinet marquee title, character-select job screen, tutorial built from
-   real game pieces, and a level-select map with one band per world. */
+/* Look B, Arcade: cabinet marquee title, character-select job screen, and a level-select map with one
+   band per world. Gamey layer: uneven rooms, dotted trail, theme cartoons (js/layouts/decor.js), the YOU token that hops, reward pops. */
 (() => {
   const C = ML.content, svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
   const JOB_ICON = {
@@ -36,8 +36,9 @@
 
     const ids = Object.keys(C.jobs); if (!C.jobs[sel]) sel = ids[0];
     const j = C.jobs[sel];
-    return `${ML.topbar(`<button class="link" data-act="arBack" aria-label="Back to title">Back</button>`)}<div class="ar-select">
-      <h1>Pick your player</h1>
+    return `${ML.topbar(`<button class="link" data-act="arBack" aria-label="Back to title">Back</button><span class="eb">Step 1 of 3</span>`)}<div class="ar-select pl">
+      <div class="steps"><i class="on"></i><i></i><i></i></div>
+      <h1>Pick your job</h1>
       <div class="ar-roster" role="radiogroup" aria-label="Job">${ids.map(k => `<button class="ar-slot ${k === sel ? 'on' : ''}" role="radio" aria-checked="${k === sel}" data-act="arSel" data-arg="${k}">
         ${svg(JOB_ICON[k] || JOB_ICON.att)}<span>${ML.esc(SHORT[k] || C.jobs[k].role)}</span></button>`).join('')}</div>
       <section class="ar-bio" aria-live="polite">
@@ -48,36 +49,19 @@
           <dt>Your target</dt><dd class="ar-goal">${ML.esc(j.goal)}</dd>
         </dl>
       </section>
+      <h2 class="look-h">Pick a theme</h2>${ML.lookPicker()}
       <p class="ar-note">Every player crosses the same four worlds and is scored on the same standards.</p>
       ${ML.btn('Play as ' + ML.esc(SHORT[sel] || j.role), 'pickJob', sel, 'ar-play')}</div>`;
   };
+  // The job being looked at on the select screen (null on the title screen, which stays plain Arcade).
+  ML.selJob = () => started ? (C.jobs[sel] ? sel : Object.keys(C.jobs)[0]) : null;
   ML.act.arStart = () => { started = true; ML.render(); };
   ML.act.arBack = () => { started = false; ML.render(); };
   ML.act.arSel = k => { sel = k; const y = ML.$('scr').scrollTop; ML.render(); ML.$('scr').scrollTop = y; };
 
-  /* ---------- tutorial: each slide shows the real game piece it explains ---------- */
-  const miniMap = () => `<div class="ar-mini">
-    <svg class="edges" viewBox="0 0 100 200" preserveAspectRatio="none"><path class="walked z1" d="M50 28C50 66 26 66 26 104"/><path class="open" d="M26 104C26 140 26 140 26 172"/><path class="open" d="M26 104C26 140 74 140 74 172"/></svg>
-    <span class="lv k-stop z1 visited" style="left:50%;top:28px"><span class="num">1</span></span>
-    <span class="lv k-quick z1 visited here" style="left:26%;top:104px">${ML.icon('quick')}</span>
-    <span class="lv k-task z1 avail" style="left:26%;top:172px">${ML.icon('task')}</span>
-    <span class="lv k-hazard z1 avail" style="left:74%;top:172px">${ML.icon('hazard')}</span></div>`;
-  const miniEnergy = () => `<div class="ar-demo"><div class="ar-energy">${energy(62)}</div><div class="ar-chips"><span class="g">+10 win a room</span><span>&minus;20 build stop</span></div></div>`;
-  const miniBoard = () => `<div class="ar-demo"><ol class="ar-board">${[['Swift Photon', 84], ['Quiet Voxel', 79], [ML.st.nick || 'You', 71]].map(([n, s], i) =>
-    `<li class="${i === 2 ? 'me' : ''}"><span>${i + 1}</span><b>${ML.esc(n)}</b><em>${s}</em></li>`).join('')}</ol><p class="ar-cap">Example board</p></div>`;
-  const ART = [() => film('attract'), miniMap, miniEnergy, miniBoard];
-
-  const tut = () => {
-    const S = ML.tutSlides;
-    return `<div class="tut ar-tut"><div class="topbar"><span class="ar-tut-t">How to play</span><button class="link" data-act="tutDone">Skip</button></div>
-      <div class="ar-steps" id="tdots">${S.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>
-      <div class="slides" id="slides">${S.map(([h, p], i) => `<section class="slide"><div class="ar-art">${ART[i] ? ART[i]() : ''}</div>
-        <p class="ar-step">Step ${i + 1} of ${S.length}</p><h1>${h}</h1><p>${p}</p></section>`).join('')}</div>
-      <div class="pad">${ML.btn('Next', 'tutNext', '', '', 'id="tut-next"')}</div></div>`;
-  };
-
   /* ---------- map ---------- */
-  const ROW = 96, BANNER = 84, GAP = 18;
+  const ROW = 96, BANNER = 96, GAP = 18;
+  const JIT = [-10, 8, -3, 11, -7, 4, 9, -12]; // small vertical offsets so rooms in a row do not line up
   const label = n => n.kind === 'stop' ? ML.stopName(n.id) : n.kind === 'task' || n.kind === 'quick' ? n.task.name : n.kind === 'hazard' ? n.item.title : ML.map.KIND[n.kind];
   const single = n => n.kind === 'stop' || n.main;
   const energy = (c, low) => `<span class="lbl">Compute</span><span class="track"><i style="transform:scaleX(${Math.min(100, c) / 100})"></i></span><b>${c}</b>`;
@@ -96,36 +80,69 @@
       y += ROW;
     });
     band[band.length - 1].end = y;
-    const H = y + 32, xi = (i, n) => X[i][rows[i].nodes.indexOf(n)];
+    const H = y + 32, xi = (i, n) => X[i][rows[i].nodes.indexOf(n)], W = ML.$('scr').clientWidth || 390;
+    const yy = (i, n) => { const j = rows[i].nodes.indexOf(n); return Y[i] + (rows[i].nodes.length > 1 ? JIT[(i * 3 + j * 5) % JIT.length] : 0); };
 
     // Edges: walked trail in its world color, open choices dashed, the road ahead faint.
     // Roads not taken stay on the map, faded, so skipped rooms are still visible.
-    let e = `<svg class="edges" viewBox="0 0 100 ${H}" preserveAspectRatio="none" style="height:${H}px">`;
-    rows.forEach((row, i) => row.nodes.forEach(n => ML.map.kids(n).forEach(m => {
+    let e = `<svg class="edges" viewBox="0 0 ${W} ${H}" style="height:${H}px">`;
+    const trails = [], rooms = [];
+    rows.forEach((row, i) => row.nodes.forEach(n => { rooms.push({x: xi(i, n) * W, y: yy(i, n)}); ML.map.kids(n).forEach(m => {
       const walked = path[i] === n.id && path[i + 1] === m.id, open = path[i] === n.id && av.includes(m.id);
-      const mid = (Y[i] + Y[i + 1]) / 2, a = xi(i, n) * 100, b = xi(i + 1, m) * 100;
-      e += `<path class="${walked ? 'walked z' + (m.region + 1) : open ? 'open' : i < path.length ? 'gone' : 'ahead'}" d="M${a} ${Y[i]}C${a} ${mid} ${b} ${mid} ${b} ${Y[i + 1]}"/>`;
-    })));
+      const y1 = yy(i, n), y2 = yy(i + 1, m), mid = (y1 + y2) / 2, a = xi(i, n) * W, b = xi(i + 1, m) * W;
+      // Points along the curve so the decor (js/layouts/decor.js) stays off the trail.
+      trails.push(Array.from({length: 13}, (_, k) => { const t = k / 12, u = 1 - t; return [a * (u ** 3 + 3 * u * u * t) + b * (3 * u * t * t + t ** 3), y1 * (u ** 3 + 3 * u * u * t) + mid * 3 * u * t + y2 * t ** 3]; }));
+      e += `<path class="${walked ? 'walked z' + (m.region + 1) : open ? 'open' : i < path.length ? 'gone' : 'ahead'}" d="M${a} ${y1}C${a} ${mid} ${b} ${mid} ${b} ${y2}"/>`;
+    }); }));
     e += '</svg>';
 
-    const worlds = band.map(({r, top, end}) => { const g = C.regions[r], st = r < R || done ? 'cleared' : r === R ? 'cur' : 'locked'; return `<div class="ar-band z${r + 1} ${st}" style="top:${top}px;height:${end - top}px">
-      <div class="ar-world"><span class="wn">World ${r + 1}</span><b>${g.name}</b><small>${st === 'cleared' ? 'Cleared' : st === 'locked' ? 'Locked' : g.note}</small><p>${g.about}</p></div></div>`; }).join('');
+    const worlds = band.map(({r, top, end}) => { const g = C.regions[r], st = r < R || done ? 'cleared' : r === R ? 'cur' : 'locked', h = end - top; return `<div class="ar-band z${r + 1} ${st}" style="top:${top}px;height:${h}px">
+      <div class="ar-world"><span class="wn">World ${r + 1}${g.place ? ` &middot; ${g.place}` : ''}</span><b>${g.name}</b><small>${st === 'cleared' ? 'Cleared' : st === 'locked' ? 'Locked' : g.note}</small><p>${g.about}</p></div></div>`; }).join('');
 
     const last = path[path.length - 1];
     const nodes = rows.map((row, i) => row.nodes.map(n => {
       const s = path[i] === n.id ? 'visited' + (n.id === last ? ' here' : '') : av.includes(n.id) ? 'avail' : i < path.length ? 'missed' : n.region > R ? 'locked' : '';
       const S = n.kind === 'stop' && C.stops[n.id];
-      const inner = S ? `<span class="num">${stopIds.indexOf(n.id) + 1}</span>${S.boss ? `<span class="boss">${S.kind === 'final' ? 'Final' : 'Boss'}</span>` : ''}` : ML.icon(n.kind);
-      const showLab = S || s === 'avail' || s === 'missed';
-      return `<button class="lv k-${n.kind} z${n.region + 1} ${s}" style="left:${xi(i, n) * 100}%;top:${Y[i]}px" data-act="node" data-arg="${n.id}" aria-label="${ML.esc((S ? 'Build stop: ' : ML.map.KIND[n.kind] + ': ') + label(n))}">${inner}${showLab ? `<span class="lab">${ML.esc(label(n))}</span>` : ''}</button>`;
+      const inner = S ? `<span class="num">${stopIds.indexOf(n.id) + 1}</span>${S.boss ? `<span class="boss">${S.kind === 'final' ? 'Final' : 'Boss'}</span>` : ''}` : ML.icon(n.kind) + (n.boss ? '<span class="boss">Boss</span>' : '');
+      const showLab = S || n.boss || s === 'avail' || s === 'missed';
+      return `<button class="lv k-${n.kind} z${n.region + 1} ${n.boss ? 'bossg' : ''} ${rows[i].nodes.length > 3 ? 'w4' : ''} ${s}" style="left:${xi(i, n) * 100}%;top:${yy(i, n)}px" data-act="node" data-arg="${n.id}" aria-label="${ML.esc((S ? 'Build stop: ' : ML.map.KIND[n.kind] + ': ') + label(n))}">${inner}${showLab ? `<span class="lab">${ML.esc(label(n))}</span>` : ''}</button>`;
     }).join('')).join('');
 
+    // YOU token: on the room you stand on, or just left of a build stop (and of stop 1 before you start).
+    const at = last ? ML.map.nodes[last] : rows[0].nodes[0], ai = at.row, side = at.kind === 'stop' ? -50 : 0;
+    tok = {x: xi(ai, at) * W + side, y: yy(ai, at), id: at.id, n: path.length};
+    const you = ML.you();
+    const token = `<div class="tok" style="left:${tok.x}px;top:${tok.y}px">${ML.face(you, 'h', 44)}<b>YOU</b></div>`;
     ML.scrollY = Math.max(0, Y[Math.min(path.length, rows.length - 1)] - 250);
-    return `<header class="ar-hud">${ML.topbar(`<b class="t">${ML.esc(ML.st.nick)}</b><small>${ML.esc(ML.job().role)}</small>`)}
+    return `<header class="ar-hud">${ML.topbar(`<div class="who"><b class="t">${ML.esc(ML.st.nick)}</b><small>${ML.esc(ML.job().role)}</small></div>`)}
       <button class="ar-energy ${c < 15 ? 'low' : ''}" data-act="computeInfo" aria-label="Compute: ${c}. What is Compute?">${energy(c)}</button>
       ${ML.invChips()}<ol class="ar-prog" aria-label="World progress">${C.regions.map((g, r) => `<li class="z${r + 1} ${r === R && !done ? 'cur' : ''}"><span><i style="transform:scaleX(${per[r]})"></i></span>${g.short}</li>`).join('')}</ol></header>
-      <div class="ar-map" style="height:${H}px">${worlds}${e}${nodes}</div>`;
+      <div class="ar-map" style="height:${H}px">${worlds}${ML.decor(ML.theme(), W, H, rooms, trails, band)}${e}${nodes}${token}</div>`;
   };
 
-  ML.layouts.arcade = {home, map, tut};
+  /* After the map is drawn: when you moved one room on, the token hops from the old spot, then a pop
+     (+Compute, or Step done at a build stop) and a small burst. */
+  let tok = null, was = null;
+  const afterMap = () => {
+    const now = tok, prev = was, c = ML.st.c; was = Object.assign({c}, now);
+    if (!prev || now.n !== prev.n + 1 || ML.intro.busy()) return;
+    const m = document.querySelector('.ar-map'), t = m.querySelector('.tok'), n = ML.map.nodes[now.id];
+    if (!ML.calm()) {
+      const dx = prev.x - now.x, dy = prev.y - now.y;
+      t.animate([{transform: `translate(${dx}px,${dy}px)`}, {transform: `translate(${dx / 2}px,${dy / 2 - 36}px) scale(1.12)`, offset: .5},
+        {transform: 'scale(1.14,.86)', offset: .85}, {transform: 'none'}], {duration: 480, easing: 'cubic-bezier(.45,0,.4,1)'});
+    }
+    setTimeout(() => {
+      if (!m.isConnected) return;
+      const d = c - prev.c, el = m.querySelector(`[data-arg="${now.id}"]`), x = el.offsetLeft, y = el.offsetTop;
+      const txt = n.kind === 'stop' ? `Step ${Object.keys(C.stops).indexOf(now.id) + 1} done` : d ? `${ML.signed(d)} Compute` : '';
+      const col = n.kind === 'stop' ? `var(--z${n.region + 1})` : d > 0 ? 'var(--good)' : 'var(--bad)';
+      if (!ML.calm()) m.insertAdjacentHTML('beforeend', `<div class="ar-burst" style="left:${x}px;top:${y}px">${Array.from({length: 10}, (_, k) => `<i style="--a:${k * 36 + 8}deg;--c:var(--z${k % 4 + 1})"></i>`).join('')}</div>`);
+      if (txt) m.insertAdjacentHTML('beforeend', `<div class="ar-pop" style="left:${Math.max(64, Math.min(m.clientWidth - 64, x))}px;top:${y - 26}px;--c:${col}">${txt}</div>`);
+      if (d) { const b = document.querySelector('.ar-energy'); b && b.classList.add('bump'); }
+      setTimeout(() => m.querySelectorAll('.ar-burst, .ar-pop').forEach(x => x.remove()), 1200);
+    }, ML.calm() ? 0 : 440);
+  };
+
+  ML.layouts.arcade = {home, map, afterMap};
 })();

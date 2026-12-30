@@ -1,0 +1,22 @@
+/* Host panel (js/host.js): fixed to the left edge of the window, outside the phone frame. Its own neutral
+   colors so it reads as a tool, not part of the game. */
+.host { position: fixed; z-index: 50; left: 0; top: 72%; transform: translate(-260px, -50%); display: flex; align-items: center;
+  transition: transform .3s cubic-bezier(.16, 1, .3, 1); font: 13px/1.35 system-ui, -apple-system, "Segoe UI", sans-serif; color: #e8eaee; }
+.host[hidden] { display: none; }
+.host.open { top: 50%; transform: translate(0, -50%); }
+.host-body { order: 1; width: 260px; max-height: 92vh; overflow-y: auto; background: #1b1e24; border: 1px solid #353a44; border-left: 0; border-radius: 0 12px 12px 0;
+  padding: 12px; box-shadow: 0 12px 32px rgba(0, 0, 0, .45); }
+.host-tab { order: 2; writing-mode: vertical-rl; transform: rotate(180deg); background: #1b1e24; color: #e8eaee; border: 1px solid #353a44; border-left: 0;
+  border-radius: 8px 0 0 8px; padding: 10px 3px; font: 700 10px system-ui, sans-serif; letter-spacing: .12em; text-transform: uppercase; opacity: .4; }
+.host.open .host-tab, .host-tab:hover { opacity: 1; }
+.host-h b { display: block; font-size: 15px; }
+.host-h small { color: #9aa1ad; }
+.host h4 { margin: 12px 0 6px; font: 600 10px/1 ui-monospace, Menlo, monospace; letter-spacing: .1em; text-transform: uppercase; color: #9aa1ad; }
+.host-g { display: grid; gap: 6px; }
+.host-g.two { grid-template-columns: 1fr 1fr; } .host-g.four { grid-template-columns: repeat(4, 1fr); }
+.host-g button { min-height: 36px; padding: 6px 8px; border-radius: 8px; border: 1px solid #3a404b; background: #262a32; color: inherit; font: 600 13px system-ui, sans-serif; text-align: center; }
+.host-g button:active { transform: scale(.97); }
+.host-g button.on { background: #e8eaee; color: #1b1e24; border-color: #e8eaee; }
+.host-g button.warn { border-color: #b98a2e; }
+.host-g button.bad { border-color: #a84646; color: #ffb3b3; }
+.host-g button.off { opacity: .4; pointer-events: none; }

@@ -1,0 +1,12 @@
+/* Research Fellow: Lab Notebook. Graph paper, fountain-pen blue, handwritten headings. */
+:root[data-theme=res] {
+  --bg: #f7f6ef; --outside: #e3e1d6; --frame: #2a3550; --card: #ffffff; --soft: #ecefe9; --line: #c6d2dc;
+  --ink: #1b2a44; --ink-2: #4f5f73; --on-ink: #ffffff;
+  --btn: #1f4fb8; --on-btn: #ffffff; --key-edge: #143580;
+  --good: #12804c; --bad: #c0392b;
+  --z1: #1f6fd1; --z2: #12804c; --z3: #a86400; --z4: #7a4fd0; --on-z: #ffffff;
+  --scrim: rgba(27, 42, 68, .45);
+  --display: "Kalam", "Atkinson Hyperlegible", cursive;
+  --bg-pattern: linear-gradient(#dfe7ee 1px, transparent 1px) 0 0 / 16px 16px, linear-gradient(90deg, #dfe7ee 1px, transparent 1px) 0 0 / 16px 16px;
+}
+[data-theme=res] h1, [data-theme=res] h2, [data-theme=res] .pl-hud b { font-weight: 700; }

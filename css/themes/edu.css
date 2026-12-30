@@ -1,0 +1,15 @@
+/* Residency Educator: Slope Trail. Snow white, alpine sky, ski-patrol red.
+   Stops read like trail markers that get harder: green circle, blue square, black diamond. */
+:root[data-theme=edu] {
+  --bg: #f4f8fc; --outside: #dce7f2; --frame: #14233a; --card: #ffffff; --soft: #e6eef6; --line: #c9d6e3;
+  --ink: #14233a; --ink-2: #4a5b72; --on-ink: #ffffff;
+  --btn: #d7262e; --on-btn: #ffffff; --key-edge: #8f1218;
+  --good: #1f8a4c; --bad: #c0262e;
+  --z1: #1f5fbf; --z2: #1f8a4c; --z3: #a86400; --z4: #7a4fd0; --on-z: #ffffff;
+  --scrim: rgba(20, 35, 58, .45);
+  --display: "Archivo Black", "Atkinson Hyperlegible", sans-serif;
+  /* Snowy peaks along the top of every screen. */
+  --bg-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 120' preserveAspectRatio='none'%3E%3Cpath d='M0 120 L0 70 L45 30 L80 62 L130 8 L175 58 L215 28 L260 66 L300 44 L300 120Z' fill='%23c9d9ea'/%3E%3Cpath d='M130 8 L145 26 L136 24 L128 32 L120 22Z M45 30 L56 40 L46 38 L38 44Z M215 28 L226 40 L216 37 L208 42Z' fill='%23fff'/%3E%3Cpath d='M0 120 L0 92 L60 66 L110 88 L170 60 L230 86 L300 70 L300 120Z' fill='%23f4f8fc'/%3E%3C/svg%3E") top / 100% 110px no-repeat,
+    linear-gradient(#7fb3e6, #cfe3f5 100px, #f4f8fc 110px) top / 100% 110px no-repeat;
+}
+[data-theme=edu] h1, [data-theme=edu] h2 { text-transform: uppercase; letter-spacing: .01em; }

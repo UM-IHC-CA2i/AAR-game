@@ -11,7 +11,7 @@
       "run": "m1x2c3",             // random per run, lets the server ignore retries
       "nick": "Swift Photon",      // up to 16 characters
       "job": "att",                // att | res | edu | mgr (keys in content/jobs.js)
-      "look": "arcade",            // which design version was played
+      "look": "att",               // which theme was played (picked by the player)
       "score": 74,                 // total, 0-100
       "parts": {"data": 70, "b": 66, "goal": 80, "safe": 90, "read": 100, "left": 40},
       "compute": 20,               // Compute left at the end
@@ -74,7 +74,7 @@
       st.sent = true; ML.save();
       const s = ML.score();
       ML.fx.win();
-      ML.lb.submit({id: ML.device(), run: Math.random().toString(36).slice(2, 8), nick: st.nick, job: st.job, look: ML.look().id,
+      ML.lb.submit({id: ML.device(), run: Math.random().toString(36).slice(2, 8), nick: st.nick, job: st.job, look: ML.theme(),
         score: s.total, parts: s.parts, compute: st.c, finishedAt: new Date().toISOString(), event: cfg().event})
         .then(r => {
           const el = ML.$('lb-status'); if (!el) return;

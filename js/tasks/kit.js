@@ -3,12 +3,13 @@
    then call ML.kit.result(ctx, {right, total, misses}) when the round ends. */
 (() => {
   const E = () => ML.econ();
-  const VERB = {swipe: 'Swipe', tap: 'Tap', hold: 'Hold', drag: 'Drag', stop: 'Tap', dial: 'Slide', slider: 'Slide', catch: 'Drag', match: 'Flip'};
-  const HOW = {swipe: 'left or right', tap: 'the right ones', hold: 'and let go', drag: 'into the box', stop: 'at the right moment', dial: 'then press Go', slider: 'to follow the band', catch: 'the tray', match: 'two at a time'};
+  const VERB = {swipe: 'Swipe', tap: 'Tap', hold: 'Hold', drag: 'Drag', stop: 'Tap', dial: 'Slide', slider: 'Slide', catch: 'Drag', match: 'Flip', window: 'Drag', trace: 'Draw', balance: 'Tap', alerts: 'Tap', belt: 'Tap', box: 'Drag', darts: 'Tap', grid: 'Tap', order: 'Tap', groups: 'Slide', shift: 'Tap', hall: 'Tap', dash: 'Tap', ski: 'Tap', sneak: 'Tap', split: 'Drag', paint: 'Paint', spot: 'Tap', lanes: 'Tap', fixer: 'Tap', conf: 'Tap', measure: 'Drag', std: 'Tap', lines: 'Tap', hang: 'Tap'};
+  const HOW = {swipe: 'left or right', tap: 'the right ones', hold: 'and let go', drag: 'into the box', stop: 'at the right moment', dial: 'then press Go', slider: 'to follow the band', catch: 'the tray', match: 'two at a time', window: 'on the film', trace: 'along the edge', balance: 'to keep it level', alerts: 'the real ones', belt: 'the bad films off the belt', box: 'a box around the finding', darts: 'where the model should look', grid: 'the right box for each case', order: 'in the right order', groups: 'one cutoff for every group', shift: 'the film the model got wrong', hall: 'left or right to steer the cart', dash: 'where you want to walk', ski: 'left for a small step, right for a big one', sneak: 'to place walls, then run', split: 'each film into a set', paint: 'over the collapsed area', spot: 'each difference', lanes: 'a lane for each film', fixer: 'the wrong word, then the fix', conf: 'the best answer', measure: 'a line across the gap', std: 'one format for each record', lines: 'each tube tip, then judge it', hang: 'the films in time order'};
   const kit = ML.kit = {};
 
   /* A small looping hand that acts out the gesture. Pure CSS motion (see css/games.css). */
-  kit.hand = play => `<div class="hand g-${play}" aria-hidden="true"><i class="trail"></i><i class="tip"></i></div>`;
+  const LIKE = {belt: 'tap', darts: 'tap', grid: 'tap', order: 'tap', shift: 'tap', box: 'drag', groups: 'slider', hall: 'tap', dash: 'tap', ski: 'tap', sneak: 'tap', split: 'drag', paint: 'trace', spot: 'tap', lanes: 'tap', fixer: 'tap', conf: 'tap', measure: 'drag', std: 'tap', lines: 'tap', hang: 'tap'};
+  kit.hand = play => `<div class="hand g-${LIKE[play] || play}" aria-hidden="true"><i class="trail"></i><i class="tip"></i></div>`;
 
   /* ---------- intro card ---------- */
   kit.intro = ctx => {
@@ -16,9 +17,10 @@
     ML.sheet(
       ML.head(t.badge || (quick ? 'quick' : 'task'), t.ribbon || (quick ? 'Speed round' : 'Mini-game'), t.name) +
       `<p class="rc-blurb">${ML.esc(t.blurb)}</p>` +
+      (t.steps ? `<ol class="rc-steps">${t.steps.map(x => `<li>${ML.esc(x)}</li>`).join('')}</ol>` : '') +
       `<div class="rc-how">${kit.hand(t.play)}<div><b>${VERB[t.play] || 'Play'}</b><span>${HOW[t.play] || ''}</span></div></div>` +
-      ML.loot([[quick ? ML.signed(pay[0]) + ' per card' : ML.signed(e.taskWin) + ' win', 'g'],
-               quick && !pay[1] ? ['No loss on a miss', 't'] : [quick ? pay[1] + ' per miss' : e.taskLose + ' lose', 'r'], ['~' + t.secs + ' s', 't']]) +
+      ML.loot([[quick ? ML.signed(pay[0]) + ' per card' : ML.signed(t.win ?? e.taskWin) + ' win', 'g'],
+               quick && !pay[1] ? ['No loss on a miss', 't'] : [quick ? pay[1] + ' per miss' : (t.lose ?? e.taskLose) + ' lose', 'r'], [(t.steps ? '3 rounds, ~' : '~') + t.secs + ' s' + (t.steps ? ' each' : ''), 't']]) +
       (inv.double && !quick ? `<p class="rc-perk">${ML.icon('double')}Double is ready: a win pays twice.</p>` : '') +
       ML.btn('Play', 'kitGo', '', 'go') +
       `<button class="link rc-later" data-act="close">Not now</button>`,
@@ -29,15 +31,35 @@
   // Speed-round pay per right and wrong card. A task may set its own (recharge pays more and never takes).
   kit.pay = t => [t.perRight ?? E().quickRight, t.perWrong ?? E().quickWrong];
 
-  /* ---------- stage: the play area inside the sheet ---------- */
-  let stageId = 0;
-  kit.stage = (ctx, html) => {
-    const id = ++stageId;
-    ML.sheet(`<div class="stage" id="stage-${id}"><div class="stg-top"><b>${ML.esc(ctx.task.name)}</b><span class="stg-info" id="stg-info"></span></div>
-      <div class="stg-time"><i id="stg-time"></i></div>${html}</div>`, ctx.region, 'play');
-    ML.$('ov').dataset.lock = '1';
+  /* ---------- stage: the full-screen play area (Cabinet frame, css/play.css) ----------
+     Intro and result cards stay in the bottom sheet; only play takes the whole screen.
+     opts.mode: 'cabinet' (default), 'viewer' (film edge to edge, HUD floats) or 'split' (two stacked panes). */
+  let stageId = 0, cur = null;
+  kit.stage = (ctx, html, opts = {}) => {
+    const id = ++stageId, pl = ML.$('play'), mode = opts.mode || ctx.task.mode || 'cabinet';
+    ML.closeSheet();
+    cur = ctx;
+    pl.className = 'play z' + (ctx.region + 1) + ' m-' + mode;
+    pl.innerHTML = `<div class="pl-marq" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div class="pl-hud"><button class="pl-quit" data-act="kitQuit" aria-label="Quit this game">
+        <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        <b>${ML.esc(ctx.task.name)}</b><span class="stg-info" id="stg-info"></span></div>
+      <div class="stg-time"><i id="stg-time"></i></div>
+      <div class="stage pl-body" id="stage-${id}">${html}</div>`;
+    pl.hidden = false;
     return ML.$('stage-' + id);
   };
+  // Close the play screen (before the result card, or on quit).
+  // Cleanups registered with kit.onEnd run once when the stage closes (quit or result).
+  let ends = [];
+  kit.onEnd = f => ends.push(f);
+  kit.endStage = () => { const pl = ML.$('play'); ends.forEach(f => { try { f(); } catch (e) {} }); ends = []; pl.hidden = true; pl.innerHTML = ''; };
+  // Quit: confirm in a sheet over the game; quitting counts as a loss.
+  ML.act.kitQuit = () => {
+    ML.sheet(ML.head('task', 'Paused', 'Quit this game?') + '<p>Quitting counts as a loss.</p>' +
+      ML.btn('Keep playing', 'close', '', 'go') + ML.btn('Quit', 'kitQuitYes', '', 'alt center'), cur ? cur.region : null, 'room');
+  };
+  ML.act.kitQuitYes = () => { const ctx = cur; kit.endStage(); if (ctx) kit.result(ctx, {right: 0, total: 1, label: 'You quit this round'}); };
   kit.info = text => { const el = ML.$('stg-info'); if (el) el.textContent = text; };
   // Still on screen? Timers stop when the stage is gone.
   kit.alive = el => el && el.isConnected;
@@ -88,6 +110,37 @@
     root.appendChild(box); setTimeout(() => box.remove(), 1400);
   };
 
+  /* Stand-in chest film (SVG, viewBox 200 x 220) until real images exist. Used by the newer image games.
+     o: {air: 'l'|'r' collapsed lung on that side of the screen, big, faint (0-1), tube: 'l'|'r', phi, crop, flip, knee,
+         dim (exposure 0-1), heat: {x, y, r} model heatmap, label} */
+  let filmId = 0;
+  kit.LUNG = {l: 58, r: 142};
+  kit.air = o => { const s = o.air === 'l' ? -1 : 1, cx = kit.LUNG[o.air] + s * (o.big ? 16 : 24); return {cx, cy: o.big ? 100 : 72, rx: o.big ? 30 : 18, ry: o.big ? 80 : 44}; };
+  kit.film = (o = {}) => {
+    const id = 'fm' + (++filmId);
+    if (o.knee) return `<svg class="fm" viewBox="0 0 200 220" aria-hidden="true"><rect class="fm-bg" width="200" height="220"/>
+      <path class="fm-bone" d="M78 0v80q-8 14 4 26h36q12-12 4-26V0zM80 220v-86q-6-12 6-20h28q12 8 6 20v86z"/><ellipse class="fm-bone" cx="100" cy="112" rx="12" ry="7"/>
+      <text class="fm-tx" x="12" y="18">KNEE</text></svg>`;
+    let air = '';
+    if (o.air) {
+      const a = kit.air(o), cx = kit.LUNG[o.air];
+      air = `<clipPath id="${id}"><ellipse cx="${cx}" cy="120" rx="36" ry="80"/></clipPath>
+        <g clip-path="url(#${id})" style="opacity:${1 - (o.faint || 0) * .7}"><ellipse class="fm-air" cx="${a.cx}" cy="${a.cy}" rx="${a.rx}" ry="${a.ry}"/>
+        <ellipse class="fm-edge" cx="${a.cx}" cy="${a.cy}" rx="${a.rx}" ry="${a.ry}"/></g>`;
+    }
+    const tube = o.tube ? `<path class="fm-tube" d="${o.tube === 'r' ? 'M200 206Q168 170 160 70' : 'M0 206Q32 170 40 70'}"/>` : '';
+    const heat = o.heat ? `<radialGradient id="${id}h"><stop offset="0" stop-color="#ff3b2f" stop-opacity=".85"/><stop offset=".55" stop-color="#ffb300" stop-opacity=".45"/><stop offset="1" stop-color="#ffb300" stop-opacity="0"/></radialGradient>
+      <circle class="fm-heat" cx="${o.heat.x}" cy="${o.heat.y}" r="${o.heat.r || 34}" fill="url(#${id}h)"/>` : '';
+    return `<svg class="fm" viewBox="0 0 200 220" aria-hidden="true"><rect class="fm-bg" width="200" height="220"/>
+      <g style="opacity:${o.dim ?? 1}" ${o.flip ? 'transform="rotate(180 100 110)"' : ''}><path class="fm-body" d="M14 220V70q4-44 86-50q82 6 86 50v150z"/>
+      <ellipse class="fm-lung" cx="58" cy="120" rx="36" ry="80"/><ellipse class="fm-lung" cx="142" cy="120" rx="36" ry="80"/>
+      <path class="fm-ribs" d="M30 60q70-30 140 0M26 90q74-30 148 0M24 120q76-30 152 0M26 150q74-30 148 0M32 180q68-26 136 0"/>
+      ${air}<rect class="fm-heart" x="82" y="110" width="44" height="70" rx="22"/>${tube}</g>
+      ${o.crop ? '<rect class="fm-crop" width="200" height="74"/>' : ''}${heat}
+      ${o.phi ? '<text class="fm-phi" x="10" y="208">DOE, JANE  03/14/62</text>' : ''}
+      <text class="fm-tx" x="186" y="18" text-anchor="end">${o.flip ? '' : 'L'}</text>${o.label ? `<text class="fm-tx" x="10" y="18">${ML.esc(o.label)}</text>` : ''}</svg>`;
+  };
+
   const star = on => `<svg class="star ${on ? 'on' : ''}" viewBox="0 0 24 24"><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z"/></svg>`;
 
   /* ---------- result card ----------
@@ -95,11 +148,12 @@
   kit.result = (ctx, r) => {
     const t = ctx.task, e = E(), quick = t.type === 'quick', inv = ML.st.inv;
     const ratio = r.total ? r.right / r.total : 0, won = ratio >= (t.pass || .6);
-    const stars = ratio >= .95 ? 3 : ratio >= .75 ? 2 : ratio >= .5 ? 1 : 0;
+    const stars = r.stars ?? (ratio >= .95 ? 3 : ratio >= .75 ? 2 : ratio >= .5 ? 1 : 0);
     const pay = kit.pay(t);
-    let gain = quick ? r.right * pay[0] + (r.total - r.right) * pay[1] : won ? e.taskWin : e.taskLose, doubled = false;
+    let gain = quick ? r.right * pay[0] + (r.total - r.right) * pay[1] : won ? (t.win ?? e.taskWin) : (t.lose ?? e.taskLose), doubled = false;
     if (won && !quick && inv.double) { inv.double--; gain *= 2; doubled = true; ML.save(); }
     won ? ML.fx.win() : ML.fx.lose();
+    kit.endStage();
     const miss = (r.misses || []).filter(Boolean).slice(0, 2);
     ML.sheet(`<div class="rs ${won ? 'won' : 'lost'}">
       <div class="stars">${[0, 1, 2].map(i => star(i < stars)).join('')}</div>

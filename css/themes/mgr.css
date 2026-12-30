@@ -1,0 +1,12 @@
+/* Department Manager: Control Room. Graphite, signal orange, squared tech type. */
+:root[data-theme=mgr] {
+  --bg: #15171a; --outside: #0b0c0e; --card: #1f2226; --soft: #26292e; --line: #353a41;
+  --ink: #e9ecef; --ink-2: #a0a8b2; --on-ink: #15171a;
+  --btn: #ff6a2b; --on-btn: #15171a; --key-edge: #a6400f;
+  --display: "Chakra Petch", "Atkinson Hyperlegible", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  --radius: 4px;
+  --bg-pattern: linear-gradient(rgba(255, 255, 255, .025) 1px, transparent 1px) 0 0 / 100% 24px;
+}
+[data-theme=mgr] h1, [data-theme=mgr] h2, [data-theme=mgr] .pl-hud b { font-weight: 700; text-transform: uppercase; }
+[data-theme=mgr] .btn, [data-theme=mgr] .card, [data-theme=mgr] .panel { border-radius: 4px; }

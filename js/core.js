@@ -11,8 +11,9 @@ ML.pickN = (a, n) => ML.shuffle(a).slice(0, n);
 const SAVE_KEY = 'modelLab.v1';
 ML.fresh = () => ({
   job: null, screen: 'home',
-  look: null, nick: '', tut: false,  // kept across resets
-  prefs: {sound: true, vib: true, motion: false, big: false},
+  nick: '', toured: false,  // nick kept across resets; toured (the map tour has played) resets so every new run gets the tour
+  look: null,          // your drawn head from the player screen (js/heads.js look); kept across resets
+  prefs: {sound: true, vib: true, motion: false, big: false, theme: 'att'}, // theme: the look, picked apart from the job
   sent: false,         // this run's score already sent to the leaderboard
   path: [],            // node ids, one per map row
   c: null,             // Compute, set from config on start
@@ -20,13 +21,15 @@ ML.fresh = () => ({
   res: [[0, 0], [0, 0], [0, 0], [0, 0]], // per region: [wins, losses]
   asked: [],           // recharge questions already used
   final: null,         // reading-room choice index
+  flags: {},           // story flags set by act choices (js/story.js)
+  seen: [],            // story scenes already played
   inv: {shield: 0, retry: 0, double: 0} // power-ups (js/loot.js); they change Compute and setbacks, never model results
 });
 ML.load = () => { try { const s = Object.assign(ML.fresh(), JSON.parse(localStorage.getItem(SAVE_KEY)) || {}); s.inv = Object.assign(ML.fresh().inv, s.inv); return s; } catch (e) { return ML.fresh(); } };
 ML.save = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(ML.st)); } catch (e) {} };
 ML.st = ML.load();
-const KEEP = ['look', 'nick', 'tut', 'prefs'];
-ML.reset = keepJob => { const j = ML.st.job, old = ML.st; ML.st = ML.fresh(); KEEP.forEach(k => ML.st[k] = old[k]); ML.st.c = ML.econ().start; if (keepJob) { ML.st.job = j; ML.st.screen = 'map'; } ML.save(); };
+const KEEP = ['nick', 'look', 'prefs', 'planSig'];
+ML.reset = keepJob => { if (ML.story) ML.story.stop(); if (ML.intro) ML.intro.stop(); const j = ML.st.job, old = ML.st; ML.st = ML.fresh(); KEEP.forEach(k => ML.st[k] = old[k]); ML.st.c = ML.econ().start; if (keepJob) { ML.st.job = j; ML.st.screen = 'map'; } ML.save(); };
 
 /* ---------- Compute ---------- */
 ML.econ = () => ML.content.config.econ;

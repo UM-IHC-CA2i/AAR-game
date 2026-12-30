@@ -8,7 +8,7 @@
   // Ranking score (AUC: 0.5 = coin flip, 1 = perfect) at home and at Hospital B.
   ML.auc = () => {
     const [w, l] = ML.st.res[0];
-    let a = .72 + ({small: .03, medium: .07, large: .1, vit: opt('src') === 'huge' ? .1 : .01}[opt('model')] || 0)
+    let a = .72 + ({small: .03, medium: .07, large: .1, vit: ['huge', 'public'].includes(opt('src')) ? .1 : .01}[opt('model')] || 0)
       + ({5: 0, 20: .06, 100: .02}[opt('train')] || 0) + Math.min(.05, (w - l) * .01) + (opt('clean') ? .02 : 0);
     const home = Math.min(.98, a + .08);
     const b = Math.min(.95, a - (opt('boss') ? 0 : .06) + (opt('src') === 'medium' ? .03 : 0));
@@ -18,7 +18,7 @@
   ML.score = () => {
     const st = ML.st, a = ML.auc(), [dw, dl] = st.res[0], [pw, pl] = st.res[2];
     const parts = {
-      data: 45 + dw * 10 - dl * 6 + (opt('clean') || 0) + ({small: 0, huge: 5, medium: 10}[opt('src')] || 0),
+      data: 45 + dw * 10 - dl * 6 + (opt('clean') || 0) + ({small: 0, huge: 5, medium: 10, public: 2}[opt('src')] || 0),
       b: (a.b - .5) * 200,
       goal: 60 + (opt('thr') ? 20 : 0) + (pw - pl) * 5,
       safe: ({suggest: 85, signoff: 90, alone: 45}[opt('tool')] || 50) + ({show: 5, ask: 10, cap: 5}[opt('guard')] || 0),

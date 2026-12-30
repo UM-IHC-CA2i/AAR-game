@@ -2,14 +2,14 @@
    A job changes: card text, some stop labels (labels: {stopId: text}), the cutoff target, and the final case. */
 ML.content.jobs = {
   att: {
-    role: 'Attending Radiologist', where: 'Overnight call',
+    role: 'Attending Radiologist', where: 'Day off, big worklist ahead',
     agent: 'worklist agent',
-    agentLong: 'It moves films that look like a collapsed lung to the top of the overnight worklist.',
+    agentLong: 'It moves films that look like a collapsed lung to the top of the worklist.',
     goal: 'Miss almost nothing',
-    goalLong: 'You want high sensitivity: of all the real cases, the share the model catches. A missed collapsed lung at 3 AM is the worst outcome, so extra false alarms are acceptable.',
-    labels: {src: 'Pull last year\'s overnight chest X-rays'},
+    goalLong: 'You want high sensitivity: of all the real cases, the share the model catches. A missed collapsed lung is the worst outcome, so extra false alarms are acceptable.',
+    labels: {src: 'Pull last year\'s chest X-rays'},
     final: {
-      intro: 'It is 3 AM. This film is now at the top of your list.',
+      intro: 'You are back at work. This film is now at the top of your list.',
       did: 'Moved this film to the top of the worklist. Score 0.91.'
     }
   },
@@ -26,27 +26,27 @@ ML.content.jobs = {
     }
   },
   edu: {
-    role: 'Residency Educator', where: 'Residency program',
+    role: 'Radiology Educator', where: 'Teaching students and residents',
     agent: 'teaching-file agent',
-    agentLong: 'It pulls clear examples for the teaching file and writes quiz questions for first-year residents.',
+    agentLong: 'It pulls clear examples for the teaching file and writes quiz questions for medical students and residents.',
     goal: 'Only clear-cut cases',
-    goalLong: 'You want only cases the model is very sure about. A borderline case with the wrong answer teaches residents the wrong thing.',
+    goalLong: 'You want only cases the model is very sure about. A borderline case with the wrong answer teaches students the wrong thing.',
     labels: {src: 'Gather the teaching-file collection'},
     final: {
-      intro: 'You are checking tomorrow\'s quiz before it goes to the residents.',
+      intro: 'You are checking tomorrow\'s quiz before it goes to the students.',
       did: 'Picked this film for the quiz. Answer key: "right pneumothorax". Score 0.83.'
     }
   },
   mgr: {
     role: 'Department Manager', where: 'Radiology operations',
-    agent: 'alert agent',
-    agentLong: 'It pages the on-call team and books a repeat film when the model flags a case.',
-    goal: 'Stay inside the alert budget',
-    goalLong: 'You want few false alarms. Too many pages and staff start ignoring them (alert fatigue), which is how real cases get missed.',
+    agent: 'admin agent',
+    agentLong: 'When the model flags a case, it notifies the care team and books the follow-up film, so you are not chasing it by hand.',
+    goal: 'Few false alerts',
+    goalLong: 'You want few false alarms. Each false alert sends a needless call and books a film nobody needs. Too many and staff start ignoring them (alert fatigue), which is how real cases get missed.',
     labels: {src: 'Export the department\'s chest X-ray log'},
     final: {
-      intro: 'The on-call resident asks why they were paged.',
-      did: 'Paged the on-call team and booked a repeat film. Score 0.71.'
+      intro: 'The care team asks why they were notified.',
+      did: 'Notified the care team and booked a follow-up film. Score 0.71.'
     }
   }
 };

@@ -16,7 +16,9 @@
       <div class="dots" id="dots">${Object.keys(C.jobs).map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>
       <div class="pad"><div class="eb">How you are scored</div><div class="std">${ML.standards.map(s => `<div><b>${s[1]}</b><small>${s[2]}</small></div>`).join('')}</div></div>`;
   };
-  ML.act.pickJob = k => { ML.reset(); ML.st.job = k; ML.go('map'); };
+  // After the pick: the player screen on a fresh run (Switch job keeps the look and goes straight to the map).
+  // direct must be exactly true: taps pass the button element as the second argument.
+  ML.act.pickJob = (k, direct) => { ML.reset(); ML.st.job = k; ML.go(direct === true && ML.st.nick ? 'map' : 'nick'); };
 
   /* ---------- map ---------- */
   ML.screens.map = () => {

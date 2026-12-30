@@ -1,9 +1,9 @@
-/* Map structure: regions, build stops and row plan. */
+/* Map structure: regions, build stops and row plan. place: the story setting shown under the world name. */
 ML.content.regions = [
-  {name: 'Data',            short: 'DATA',  about: 'Gather and clean the X-rays', note: 'Earn Compute here'},
-  {name: 'Build',           short: 'BUILD', about: 'Choose and train the model',  note: 'Spend Compute'},
-  {name: 'Post-processing', short: 'POST',  about: 'Test it and tune it',         note: 'Spend some more'},
-  {name: 'Application',     short: 'APPLY', about: 'Put it to work',              note: 'Last stretch'}
+  {name: 'Data',            short: 'DATA',  about: 'Gather and clean the X-rays', note: 'Earn Compute here', place: 'The archive'},
+  {name: 'Build',           short: 'BUILD', about: 'Choose and train the model',  note: 'Spend Compute', place: 'Server room'},
+  {name: 'Post-processing', short: 'POST',  about: 'Test it and tune it',         note: 'Spend some more', place: 'Hospital B link'},
+  {name: 'Application',     short: 'APPLY', about: 'Put it to work',              note: 'Last stretch', place: 'Going live'}
 ];
 
 /* Build stops, in order. Keys are stop ids.
@@ -12,10 +12,12 @@ ML.content.regions = [
    kind: 'final' for the reading room. boss: true draws a double border. */
 ML.content.stops = {
   src: {region: 0, name: 'Data source',
-    what: 'Pick where your training X-rays come from. More films cost more Compute to process.',
-    opts: [['Small and clean: 1,500 films, one scanner', 0, 'small'],
-           ['Huge and messy: 30,000 films, some wrong labels', 10, 'huge'],
-           ['Medium and checked: 10,000 films, many scanners', 20, 'medium']]},
+    what: 'Pick where your training X-rays come from, and how many. Labels are the answers the model learns from. More films cost more Compute to process.',
+    // A 4th item is a story flag set by the pick (checked = labels checked; see content/story.js).
+    opts: [['Vendor set: 30,000 films, labels not checked', 10, 'huge'],
+           ['Our own images, small: 1,500 films, one scanner, labels checked', 0, 'small', 'checked'],
+           ['Our own images: 10,000 films, many scanners, labels checked', 20, 'medium', 'checked'],
+           ['Public dataset: 40,000 films, labels read from reports by a program', 5, 'public']]},
   clean: {region: 0, name: 'Clean the data',
     what: 'Your data quality comes from the cleaning rooms you passed. You can pay a helper to redo the ones you missed.',
     opts: [['Keep what I have', 0, 0], ['Pay a helper to clean the rest', 15, 15]]},
@@ -48,19 +50,25 @@ ML.content.stops = {
 /* Map rows, top to bottom.
    'stop:id' = build stop (everyone passes it).
    'hazard'  = hazard on the main route (everyone passes it).
-   2 or 3    = a row of rooms to choose from. */
+   'game:id' = region boss game on the main route (everyone plays it; a task with boss: true in tasks.js).
+   2, 3 or 4 = a row of rooms to choose from. */
 ML.content.plan = [
-  'stop:src', 2, 3, 'hazard', 2, 'stop:clean', 3, 2,
-  'stop:model', 3, 'hazard', 'stop:train', 2,
-  'stop:own', 3, 'stop:boss', 'hazard', 2, 'stop:thr',
-  3, 'stop:tool', 'hazard', 2, 'stop:guard', 2, 'stop:read'
+  'stop:src', 2, 4, 3, 'hazard', 2, 'stop:clean', 3, 4, 3, 2, 'game:data-belt',
+  'stop:model', 3, 4, 'hazard', 2, 'stop:train', 4, 3, 2, 'game:loss-boss',
+  'stop:own', 3, 4, 2, 'stop:boss', 'hazard', 3, 2, 'stop:thr', 4, 'game:fair-cutoff',
+  'stop:tool', 3, 4, 'hazard', 2, 3, 'stop:guard', 4, 2, 'game:night-dash', 'stop:read'
 ];
+
+/* Bump mapVer when the room layout changes without a plan change, so old saves start over. */
+ML.content.mapVer = 2;
+/* Most reward rooms (chest, mystery, Compute cache, vendor) per region; js/map.js also keeps them one per row and never in back-to-back rows. */
+ML.content.rewardCap = 3;
 
 /* Which room kinds appear in each region's choice rows (picked in turn, repeats = more common).
    task = mini-game, quick = speed round, chest / mystery / shop = loot rooms (js/loot.js). */
 ML.content.roomMix = [
-  ['task', 'chest', 'quick', 'task', 'mystery', 'task', 'event', 'cache', 'task', 'hazard'],
-  ['task', 'chest', 'quick', 'task', 'shop', 'hazard', 'task', 'mystery'],
-  ['task', 'quick', 'mystery', 'task', 'chest', 'event', 'task', 'hazard'],
-  ['task', 'shop', 'quick', 'task', 'chest', 'event', 'task', 'mystery', 'hazard']
+  ['task', 'chest', 'task', 'quick', 'task', 'event', 'task', 'mystery', 'task', 'cache', 'task', 'hazard'],
+  ['task', 'chest', 'task', 'quick', 'task', 'shop', 'task', 'hazard', 'task', 'mystery'],
+  ['task', 'quick', 'task', 'mystery', 'task', 'chest', 'task', 'event', 'task', 'hazard'],
+  ['task', 'shop', 'task', 'quick', 'task', 'chest', 'task', 'event', 'task', 'mystery', 'task', 'hazard']
 ];

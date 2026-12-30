@@ -61,6 +61,7 @@
 
   /* ---------- build stops ---------- */
   ML.rooms.stop = n => {
+    if (ML.story.atStop(n.id, () => ML.rooms.stop(n))) return; // a stop scene (e.g. Clean the data) plays first
     const S = C.stops[n.id], ids = Object.keys(C.stops), short = S.opts.some(o => !ML.canAfford(o[1]));
     ML.sheet(
       ML.head('stop', S.boss ? 'Boss stop ' + (ids.indexOf(n.id) + 1) : 'Build stop ' + (ids.indexOf(n.id) + 1), ML.stopName(n.id)) +
@@ -72,8 +73,9 @@
       S.region, 'room');
   };
   ML.act.pickOpt = arg => {
-    const [id, i] = arg.split(':'), cost = C.stops[id].opts[i][1];
+    const [id, i] = arg.split(':'), [, cost, , flag] = C.stops[id].opts[i];
     ML.st.picks[id] = +i;
+    if (flag) (ML.st.flags = ML.st.flags || {})[flag] = true;
     finish(ML.map.nodes[id], -cost, null, cost ? '-' + cost + ' Compute' : 'Done');
   };
 
@@ -95,7 +97,7 @@
     document.querySelectorAll('#sheet [data-act="finalPick"]').forEach(b => { b.disabled = true; if (b.dataset.arg === i) b.classList.add('chosen'); });
     ML.$('final-after').innerHTML = `<div class="note">${ML.esc(C.finalCase.choices[i][2])}</div>` + ML.btn('See your score', 'toScore');
   };
-  ML.act.toScore = () => { ML.map.advance('read'); ML.closeSheet(); ML.go('score'); };
+  ML.act.toScore = () => { ML.map.advance('read'); ML.closeSheet(); const e = ML.story.ending(); ML.st.ending = e; ML.intro.desk(4, () => ML.story.play(e, () => ML.go('score'))); };
 
   /* ---------- recharge: a swipe round built from the questions ----------
      Each card shows a question with one answer (the right one or a wrong one); swipe right if it is right.

@@ -1,58 +1,111 @@
 <!DOCTYPE html>
-<html lang="en" data-look="arcade">
+<html lang="en" data-look="arcade" data-theme="arcade">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#131116">
+<link rel="manifest" href="manifest.webmanifest">
 <title>Model Lab</title>
-<link rel="stylesheet" href="css/base.css?v=20261217e">
-<link rel="stylesheet" href="css/games.css?v=20261217e">
-<link rel="stylesheet" href="css/themes/arcade.css?v=20261217e" id="theme-css">
+<link rel="stylesheet" href="css/base.css?v=20261230g">
+<link rel="stylesheet" href="css/games.css?v=20261230g">
+<link rel="stylesheet" href="css/play.css?v=20261230g">
+<link rel="stylesheet" href="css/rounds.css?v=20261230g">
+<link rel="stylesheet" href="css/story.css?v=20261230g">
+<link rel="stylesheet" href="css/intro.css?v=20261230g">
+<link rel="stylesheet" href="css/host.css?v=20261230g">
+<!-- base look, then the job theme on top (set in js/main.js from config.themes) -->
+<link rel="stylesheet" href="css/themes/arcade.css?v=20261230g">
+<link rel="stylesheet" id="job-css">
 <link rel="stylesheet" id="font-css">
+<link rel="stylesheet" id="job-font">
 </head>
 <body>
 <div id="dev" hidden></div>
+<aside class="host" id="host" hidden></aside>
+<div class="turn" role="alert"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg><b>Turn your phone upright</b><small>Model Lab plays in portrait only.</small></div>
 <div class="phone">
   <main class="scr" id="scr"></main>
   <nav class="rail" id="rail" aria-label="Game menu"></nav>
+  <div class="play" id="play" hidden></div>
+  <div class="cut" id="cut" hidden></div>
+  <div class="intro" id="intro" hidden></div>
   <div class="ov" id="ov" hidden><div class="sheet" id="sheet"></div></div>
 </div>
 
 <!-- engine -->
-<script src="js/core.js?v=20261217e"></script>
+<script src="js/core.js?v=20261230g"></script>
 <!-- content: edit these to change text, jobs, rooms, questions -->
-<script src="js/content/config.js?v=20261217e"></script>
-<script src="js/content/jobs.js?v=20261217e"></script>
-<script src="js/content/map.js?v=20261217e"></script>
-<script src="js/content/rooms.js?v=20261217e"></script>
-<script src="js/content/tasks.js?v=20261217e"></script>
-<script src="js/content/questions.js?v=20261217e"></script>
+<script src="js/content/config.js?v=20261230g"></script>
+<script src="js/content/jobs.js?v=20261230g"></script>
+<script src="js/content/map.js?v=20261230g"></script>
+<script src="js/content/rooms.js?v=20261230g"></script>
+<script src="js/content/tasks.js?v=20261230g"></script>
+<script src="js/content/questions.js?v=20261230g"></script>
+<script src="js/content/icons.js?v=20261230g"></script>
+<!-- story: shared rules, shared acts, then one file per job (the job id) -->
+<script src="js/content/story.js?v=20261230g"></script>
+<script src="js/content/story/shared.js?v=20261230g"></script>
+<script src="js/content/story/att.js?v=20261230g"></script>
+<script src="js/content/story/res.js?v=20261230g"></script>
+<script src="js/content/story/edu.js?v=20261230g"></script>
+<script src="js/content/story/mgr.js?v=20261230g"></script>
 <!-- mini-games: kit.js has the shared parts; one file per mechanic (the task's "play" in content/tasks.js) -->
-<script src="js/tasks/placeholder.js?v=20261217e"></script>
-<script src="js/tasks/kit.js?v=20261217e"></script>
-<script src="js/tasks/swipe.js?v=20261217e"></script>
-<script src="js/tasks/tap.js?v=20261217e"></script>
-<script src="js/tasks/hold.js?v=20261217e"></script>
-<script src="js/tasks/stop.js?v=20261217e"></script>
-<script src="js/tasks/dial.js?v=20261217e"></script>
-<script src="js/tasks/slider.js?v=20261217e"></script>
-<script src="js/tasks/drag.js?v=20261217e"></script>
-<script src="js/tasks/catch.js?v=20261217e"></script>
-<script src="js/tasks/match.js?v=20261217e"></script>
+<script src="js/tasks/placeholder.js?v=20261230g"></script>
+<script src="js/tasks/kit.js?v=20261230g"></script>
+<script src="js/tasks/swipe.js?v=20261230g"></script>
+<script src="js/tasks/tap.js?v=20261230g"></script>
+<script src="js/tasks/hold.js?v=20261230g"></script>
+<script src="js/tasks/stop.js?v=20261230g"></script>
+<script src="js/tasks/dial.js?v=20261230g"></script>
+<script src="js/tasks/slider.js?v=20261230g"></script>
+<script src="js/tasks/drag.js?v=20261230g"></script>
+<script src="js/tasks/catch.js?v=20261230g"></script>
+<script src="js/tasks/match.js?v=20261230g"></script>
+<script src="js/tasks/window.js?v=20261230g"></script>
+<script src="js/tasks/trace.js?v=20261230g"></script>
+<script src="js/tasks/balance.js?v=20261230g"></script>
+<script src="js/tasks/alerts.js?v=20261230g"></script>
+<script src="js/tasks/pick.js?v=20261230g"></script>
+<script src="js/tasks/belt.js?v=20261230g"></script>
+<script src="js/tasks/box.js?v=20261230g"></script>
+<script src="js/tasks/darts.js?v=20261230g"></script>
+<script src="js/tasks/grid.js?v=20261230g"></script>
+<script src="js/tasks/order.js?v=20261230g"></script>
+<script src="js/tasks/groups.js?v=20261230g"></script>
+<script src="js/tasks/shift.js?v=20261230g"></script>
+<script src="js/tasks/rounds.js?v=20261230g"></script>
+<script src="js/tasks/hall.js?v=20261230g"></script>
+<script src="js/tasks/dash.js?v=20261230g"></script>
+<script src="js/tasks/ski.js?v=20261230g"></script>
+<script src="js/tasks/sneak.js?v=20261230g"></script>
+<script src="js/tasks/split.js?v=20261230g"></script>
+<script src="js/tasks/paint.js?v=20261230g"></script>
+<script src="js/tasks/spot.js?v=20261230g"></script>
+<script src="js/tasks/lanes.js?v=20261230g"></script>
+<script src="js/tasks/fixer.js?v=20261230g"></script>
+<script src="js/tasks/conf.js?v=20261230g"></script>
+<script src="js/tasks/measure.js?v=20261230g"></script>
+<script src="js/tasks/std.js?v=20261230g"></script>
+<script src="js/tasks/lines.js?v=20261230g"></script>
+<script src="js/tasks/hang.js?v=20261230g"></script>
 <!-- engine -->
-<script src="js/ui.js?v=20261217e"></script>
-<script src="js/fx.js?v=20261217e"></script>
-<script src="js/leaderboard.js?v=20261217e"></script>
-<script src="js/map.js?v=20261217e"></script>
-<script src="js/rooms.js?v=20261217e"></script>
-<script src="js/loot.js?v=20261217e"></script>
-<script src="js/score.js?v=20261217e"></script>
-<script src="js/screens.js?v=20261217e"></script>
-<script src="js/shell.js?v=20261217e"></script>
-<!-- looks: each can replace the home and map screens -->
-<script src="js/layouts/arcade.js?v=20261217e"></script>
-<script src="js/layouts/fieldkit.js?v=20261217e"></script>
-<script src="js/dev.js?v=20261217e"></script>
-<script src="js/main.js?v=20261217e"></script>
+<script src="js/ui.js?v=20261230g"></script>
+<script src="js/fx.js?v=20261230g"></script>
+<script src="js/leaderboard.js?v=20261230g"></script>
+<script src="js/map.js?v=20261230g"></script>
+<script src="js/rooms.js?v=20261230g"></script>
+<script src="js/loot.js?v=20261230g"></script>
+<script src="js/score.js?v=20261230g"></script>
+<script src="js/screens.js?v=20261230g"></script>
+<script src="js/heads.js?v=20261230g"></script>
+<script src="js/story.js?v=20261230g"></script>
+<script src="js/intro.js?v=20261230g"></script>
+<script src="js/shell.js?v=20261230g"></script>
+<!-- base layout: replaces the shared home and map screens -->
+<script src="js/layouts/decor.js?v=20261230g"></script>
+<script src="js/layouts/arcade.js?v=20261230g"></script>
+<script src="js/dev.js?v=20261230g"></script>
+<script src="js/host.js?v=20261230g"></script>
+<script src="js/main.js?v=20261230g"></script>
 </body>
 </html>

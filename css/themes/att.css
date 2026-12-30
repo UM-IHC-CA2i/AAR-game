@@ -1,0 +1,8 @@
+/* Attending Radiologist: Night Shift. Navy dark, monitor amber, Bungee kept.
+   Job themes load on top of arcade.css and only change variables and textures. */
+:root[data-theme=att] {
+  --bg: #0e1626; --outside: #070b14; --card: #17223a; --soft: #1d2a45; --line: #2b3a5c;
+  --ink: #eef2fa; --ink-2: #a9b6cf; --on-ink: #0e1626;
+  --btn: #ffb547; --on-btn: #0e1626; --key-edge: #a8701f;
+  --bg-pattern: radial-gradient(120% 50% at 85% 0%, rgba(255, 181, 71, .12), transparent 60%);
+}
